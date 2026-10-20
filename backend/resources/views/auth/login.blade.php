@@ -21,6 +21,13 @@
             </div>
         @endif
 
+        <!-- Alert Success Session -->
+        @if(session('success'))
+            <div class="mb-4 p-3 bg-green-100 border border-green-400 text-green-700 rounded text-sm">
+                {{ session('success') }}
+            </div>
+        @endif
+
         <form action="{{ route('login') }}" method="POST">
             @csrf
 
@@ -51,6 +58,15 @@
                 Masuk
             </button>
         </form>
+        
+        <!-- Link Register -->
+        <div class="mt-5 text-center text-sm text-gray-600">
+            Belum punya akun?
+            <a href="{{ route('register') }}"
+               class="font-semibold text-blue-600 hover:text-blue-800 transition duration-200">
+                Daftar sekarang
+            </a>
+        </div>
     </div>
 
 </body>

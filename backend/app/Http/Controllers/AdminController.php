@@ -71,7 +71,7 @@ class AdminController extends Controller
             'stok'           => 'required|integer|min:0',
             'status_kondisi' => 'required|string|max:255',
             'deskripsi'      => 'nullable|string',
-            'gambar'         => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'gambar'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $data = $request->all();
@@ -108,7 +108,7 @@ class AdminController extends Controller
             'stok'           => 'required|integer|min:0',
             'status_kondisi' => 'required|string|max:255',
             'deskripsi'      => 'nullable|string',
-            'gambar'         => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
+            'gambar'         => 'nullable|image|mimes:jpeg,png,jpg,webp|max:2048',
         ]);
 
         $data = $request->all();
@@ -209,15 +209,19 @@ class AdminController extends Controller
         return redirect()->route('admin.user.index')->with('success', 'User berhasil ditambahkan.');
     }
 
+    
     public function editUser($id)
     {
         $user = User::findOrFail($id);
+
         if ($user->isSuperAdmin() && ! request()->user()->isSuperAdmin()) {
-            abort(403, 'Hanya Super Admin yang dapat mengubah Super Admin.');
+            return redirect()->route('admin.user.index')
+                ->with('error', 'Akses ditolak. Hanya Super Admin yang dapat mengedit akun Super Admin.');
         }
 
         return view('admin.user.edit', compact('user'));
     }
+
 
     // Memperbarui data user
     public function updateUser(Request $request, $id)
@@ -322,7 +326,7 @@ class AdminController extends Controller
             return $query->where('nama_kategori', 'like', "%{$search}%");
         })
         ->latest()
-        ->paginate(5)
+        ->paginate(10)
         ->withQueryString();
 
         return view('admin.kategori.index', compact('kategoris', 'search'));

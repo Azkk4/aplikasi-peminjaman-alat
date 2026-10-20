@@ -60,7 +60,7 @@
                 <img src="{{ $user->profile_photo_url }}" data-crop-preview="foto_profile" alt="Foto profil {{ $user->name }}" class="h-14 w-14 rounded-full object-cover">
                 <span class="text-xs text-gray-500">Kosongkan jika tidak ingin mengganti foto.</span>
             </div>
-            <input type="file" name="foto_profile" accept="image/jpeg,image/png,image/webp" data-crop-input="foto_profile" data-crop-aspect="square" class="w-full text-sm">
+            <input type="file" name="foto_profile" accept="image/jpeg,image/jpg,image/png,image/webp" data-crop-input="foto_profile" data-crop-aspect="square" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
             @include('components.field-error', ['field' => 'foto_profile'])
         </div>
 

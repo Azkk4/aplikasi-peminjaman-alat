@@ -6,7 +6,7 @@
 @section('content')
 <div class="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200">
     <div class="p-5 border-b border-gray-200 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-4">
-        <h3 class="text-lg font-bold text-gray-800">Daftar Alat Laboratorium</h3>
+        <h3 class="text-lg font-bold text-gray-800">Daftar Alat</h3>
         <div class="flex items-center gap-3 w-full md:w-auto">
             <!-- Form Search -->
             <form action="{{ route('admin.alat.index') }}" method="GET" class="flex w-full md:w-80">

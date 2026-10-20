@@ -54,7 +54,7 @@
 
         <div class="mb-6">
             <label class="block text-gray-700 text-sm font-semibold mb-2">Foto Profil</label>
-            <input type="file" name="foto_profile" accept="image/jpeg,image/png,image/webp" data-crop-input="foto_profile" data-crop-aspect="square" class="w-full text-sm">
+            <input type="file" name="foto_profile" accept="image/jpeg,image/jpg,image/png,image/webp" data-crop-input="foto_profile" data-crop-aspect="square" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
             <img data-crop-preview="foto_profile" alt="Pratinjau foto profil" class="mt-3 hidden h-20 w-20 rounded-full object-cover">
             @include('components.field-error', ['field' => 'foto_profile'])
         </div>

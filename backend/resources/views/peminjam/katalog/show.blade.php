@@ -19,7 +19,10 @@
             <span class="rounded-full bg-emerald-100 px-3 py-1.5 text-xs font-semibold text-emerald-800">{{ $alat->stok }} tersedia</span>
         </div>
         @if($alat->deskripsi)
-            <div class="mt-6 border-t border-gray-100 pt-5"><h2 class="text-sm font-bold uppercase tracking-wide text-gray-500">Deskripsi</h2><p class="mt-2 leading-7 text-gray-600">{{ $alat->deskripsi }}</p></div>
+            <div class="mt-6 border-t border-gray-100 pt-5">
+                <h2 class="text-sm font-bold uppercase tracking-wide text-gray-500">Deskripsi</h2>
+                <p class="mt-2 leading-7 text-gray-600">{{ $alat->deskripsi }}</p>
+            </div>
         @endif
         @if($alat->stok > 0 && $alat->status_kondisi === 'Baik')
             <a href="{{ route('peminjam.peminjaman.create', ['alat_id' => $alat->id]) }}" class="mt-7 inline-flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-emerald-700">Ajukan peminjaman</a>

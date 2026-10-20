@@ -21,9 +21,17 @@ class PeminjamController extends Controller
         $peminjamanTerbaru = Peminjaman::with('detailPinjam.alat')->where('user_id', $userId)->latest()->limit(5)->get();
         $alatTersedia = Alat::with('kategori')->tersedia()->latest()->limit(4)->get();
 
+        $peminjamanJatuhTempo = Peminjaman::where('user_id', $userId)
+        ->whereIn('status', ['dipinjam', 'telat'])
+        ->whereDate('tgl_kembali_plan', today())
+        ->whereNull('pengembalian_diajukan_at')
+        ->whereDoesntHave('pengembalian')
+        ->with('detailPinjam.alat')
+        ->get();
+
         return view('peminjam.dashboard', compact(
             'peminjamananMenunggu', 'peminjamanBerlangsung', 'peminjamanSelesai',
-            'peminjamanTerbaru', 'alatTersedia'
+            'peminjamanTerbaru', 'alatTersedia', 'peminjamanJatuhTempo'
         ));
     }
 
@@ -59,7 +67,7 @@ class PeminjamController extends Controller
     public function ajukanPeminjaman(Request $request)
     {
         $request->validate([
-            'tgl_kembali_plan' => ['required', 'date', 'after:today'],
+            'tgl_kembali_plan' => ['required', 'date', 'after_or_equal:today'],
             'alat_id' => ['required', 'exists:alat,id'],
             'jumlah' => ['required', 'integer', 'min:1'],
         ]);

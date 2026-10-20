@@ -5,6 +5,7 @@ use App\Http\Controllers\AdminController;
 use App\Http\Controllers\PetugasController;
 use App\Http\Controllers\PeminjamController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Auth\RegisterController;
 
 Route::get('/', function () {
     return view('welcome');
@@ -110,6 +111,21 @@ Route::middleware(['auth', 'active.user', 'role:peminjam'])->prefix('peminjam')-
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
+});
+
+// Route Register
+Route::middleware('guest')->group(function () {
+    Route::get('/register', [
+        RegisterController::class,
+        'create',
+    ])->name('register');
+
+    Route::post('/register', [
+        RegisterController::class,
+        'store',
+    ])
+        ->middleware('throttle:5,1')
+        ->name('register.store');
 });
 
 // Route Logout (Harus sudah login)
