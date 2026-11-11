@@ -1,59 +1,299 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Aplikasi Peminjaman Alat
+    Aplikasi berbasis web untuk mengelola peminjaman dan pengembalian alat. Aplikasi ini memiliki tiga role pengguna, yaitu Admin, Petugas, dan Peminjam.
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+## 1. Persiapan
 
-## About Laravel
+Pastikan sudah menginstal:
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+- Ubuntu melalui WSL 2.
+- Docker Desktop.
+- Visual Studio Code.
+- Git.
+- Composer.
+- Node.js dan NPM.
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+### Konfigurasi Docker
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+1. Buka Docker Desktop.
+2. Masuk ke **Settings → Resources → WSL Integration**.
+3. Aktifkan **Enable integration with my default WSL distro**.
+4. Aktifkan integrasi untuk **Ubuntu**.
+5. Klik Apply & Restart.
 
-## Learning Laravel
+## 2. Membuat Folder Proyek
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework. You can also check out [Laravel Learn](https://laravel.com/learn), where you will be guided through building a modern Laravel application.
+Buat folder `Projek` di direktori \\wsl.localhost\Ubuntu\home\$user$
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 3. Membuka Proyek di Visual Studio Code
 
-## Laravel Sponsors
+1. Buka Visual Studio Code.
+2. Tekan `Ctrl + Shift + P`.
+3. Cari dan pilih **WSL: Connect to WSL using Distro**.
+4. Pilih Ubuntu.
+5. Buka folder `/home/rpsa/Projek`.
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+Pastikan VS Code sudah terhubung dengan Ubuntu, bukan menggunakan direktori Windows.
 
-### Premium Partners
+## 4. Clone Repository
 
-- **[Vehikl](https://vehikl.com)**
-- **[Tighten Co.](https://tighten.co)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Redberry](https://redberry.international/laravel-development)**
-- **[Active Logic](https://activelogic.com)**
+Jalankan perintah berikut di terminal VS Code:
 
-## Contributing
+```bash
+git clone https://github.com/Azkk4/aplikasi-peminjaman-alat.git
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Masuk ke direktori proyek:
 
-## Code of Conduct
+```bash
+cd aplikasi-peminjaman-alat
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 5. Konfigurasi Environment
 
-## Security Vulnerabilities
+Salin file `.env.example` menjadi `.env`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+cp .env.example .env
+```
 
-## License
+Buka file `.env`, kemudian sesuaikan konfigurasi aplikasi dan database berdasarkan konfigurasi pada `docker-compose.yml`.
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+Contoh konfigurasi:
+
+```env
+APP_NAME=Stockly
+APP_ENV=local
+APP_DEBUG=true
+APP_URL=http://localhost:8000
+
+DB_CONNECTION=mysql
+DB_HOST=mysql-server
+DB_PORT=3306
+DB_DATABASE=API_ujikom
+DB_USERNAME=root
+DB_PASSWORD=
+
+SESSION_DRIVER=file
+```
+
+**Catatan:** Sesuaikan `DB_HOST`, nama database, username, dan password dengan konfigurasi Docker yang digunakan.
+
+## 6. Menjalankan Docker
+
+Pastikan berada di direktori utama proyek dan composer sudah terinstall pada cmd, kemudian jalankan:
+
+```bash
+docker compose up
+```
+
+Pastikan container aplikasi dan database sudah berjalan.
+
+## 7. Install Dependency Composer
+
+Jika folder `vendor` belum tersedia, jalankan:
+
+```bash
+composer install
+```
+
+Jika Composer tidak tersedia di Ubuntu atau ingin menggunakan Composer di dalam container, gunakan:
+
+```bash
+docker compose run app-laravel composer install
+```
+
+## 8. Generate Application Key
+
+Jalankan perintah berikut untuk membuat APP_KEY:
+
+```bash
+docker exec -it <service-aplikasi> php artisan key:generate
+```
+
+## 9. Migrasi dan Seeding Database
+
+Jalankan perintah berikut untuk membuat ulang seluruh tabel database sekaligus mengisi data awal:
+
+```bash
+docker exec -it <service-aplikasi> php artisan migrate:fresh --seed
+```
+
+**Perhatian:** Perintah `migrate:fresh` akan menghapus seluruh tabel beserta data sebelumnya, kemudian membuatnya kembali.
+
+## 10. Install dan Build Frontend
+
+Pastikan Node.js dan NPM sudah terpasang.
+
+Periksa versi:
+
+```bash
+node -v
+npm -v
+```
+
+Masuk ke direktori proyek jika belum berada di sana, kemudian jalankan:
+
+```bash
+npm install
+npm run build
+```
+
+```bash
+sudo apt update
+sudo apt install nodejs npm -y
+
+sudo apt update
+sudo apt install curl -y
+
+curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.40.3/install.sh | bash
+
+source ~/.bashrc
+
+nvm install 22
+nvm use 22
+
+node -v
+npm -v
+which node
+
+sudo chown -R $USER:$USER /nama_folder/
+```
+
+Perintah tersebut digunakan untuk memasang dependency frontend dan menghasilkan file build Vite.
+
+## 11. Menjalankan Aplikasi
+
+Jika seluruh proses instalasi berhasil, pastikan container tetap berjalan:
+
+```bash
+docker compose up -d
+```
+
+Buka aplikasi melalui browser:
+
+**http://localhost:8000**
+
+## 12. Akun Login
+
+Gunakan akun berikut untuk mencoba aplikasi setelah database berhasil di-seed.
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@gmail.com | password123 |
+| Petugas | petugas@gmail.com | password123 |
+| Peminjam | rian@gmail.com | password123 |
+
+## 13. Troubleshooting
+
+### A. Error `vendor/autoload.php` atau Composer
+
+Biasanya terjadi karena dependency Laravel belum terpasang atau folder `vendor` belum tersedia.
+
+Solusi:
+
+```bash
+composer install
+```
+
+Jika Composer dijalankan melalui container:
+
+```bash
+docker exec -it <service-aplikasi> composer install
+```
+
+Jika masih bermasalah, coba:
+
+```bash
+composer dump-autoload
+```
+
+Kemudian jalankan kembali container aplikasi.
+
+### B. Error `Vite manifest not found`
+
+Terjadi karena file hasil build frontend belum tersedia.
+
+Solusi:
+
+```bash
+npm install
+npm run build
+```
+
+Pastikan file berikut sudah terbentuk:
+
+```text
+public/build/manifest.json
+```
+
+### C. Error Node.js atau NPM
+
+Periksa instalasi Node.js dan NPM:
+
+```bash
+node -v
+npm -v
+```
+
+Jika belum tersedia, instal Node.js beserta NPM pada Ubuntu, kemudian buka kembali terminal.
+
+Jika dependency NPM bermasalah, coba:
+
+```bash
+rm -rf node_modules
+npm install
+npm run build
+```
+
+### D. Error APP_KEY
+
+Jika muncul pesan `No application encryption key has been specified`, jalankan:
+
+```bash
+docker exec -it <service-aplikasi> php artisan key:generate
+```
+
+### E. Error Database Connection
+
+Pastikan container database sudah berjalan:
+
+```bash
+docker compose ps
+```
+
+Periksa kembali konfigurasi database pada `.env`, terutama `DB_HOST`, `DB_DATABASE`, `DB_USERNAME`, dan `DB_PASSWORD`.
+
+Jika sudah diperbaiki, bersihkan konfigurasi cache:
+
+```bash
+docker exec -it <service-aplikasi> php artisan config:clear
+```
+
+### F. Container Tidak Berjalan
+
+Periksa log container:
+
+```bash
+docker compose logs -f
+```
+
+Untuk menjalankan ulang container:
+
+```bash
+docker compose up -d
+```
+
+---
+
+## 14. Perintah Penting Docker
+
+| Perintah | Fungsi |
+|---|---|
+| `docker compose up -d` | Menjalankan container |
+| `docker compose down` | Menghentikan dan menghapus container |
+| `docker compose ps` | Melihat status container |
+| `docker compose logs -f` | Melihat log container |
+| `docker compose up -d --build` | Build ulang dan menjalankan container |
+| `docker compose config --services` | Melihat nama service Docker |
+
+---
