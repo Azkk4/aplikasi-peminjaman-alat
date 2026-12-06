@@ -1,70 +1,61 @@
 @extends('layouts.app')
 
-@section('title', 'Tambah Alat - Panel Admin')
+@section('title', 'Tambah Alat — InVenta')
 @section('header-title', 'Tambah Alat Baru')
 
 @section('content')
-<div class="max-w-2xl bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-    <form action="{{ route('admin.alat.store') }}" method="POST" enctype="multipart/form-data">
-        @csrf
+    <div class="mx-auto max-w-2xl">
+        <x-ui.page-header
+            eyebrow="Master Data"
+            title="Tambah Alat Baru"
+            subtitle="Lengkapi informasi alat agar tersedia dalam inventaris dan katalog."
+            :back-url="route('admin.alat.index')"
+            back-label="Kembali ke daftar alat" />
 
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Nama Alat</label>
-            <input type="text" name="nama_alat" value="{{ old('nama_alat') }}" required placeholder="Contoh: Multimeter Digital"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            @include('components.field-error', ['field' => 'nama_alat'])
-        </div>
+        <x-ui.card>
+            <form action="{{ route('admin.alat.store') }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+                @csrf
 
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Kategori</label>
-            <select name="kategori_id" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="">-- Pilih Kategori --</option>
-                @foreach($kategoris as $kategori)
-                    <option value="{{ $kategori->id }}" {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>
-                        {{ $kategori->nama_kategori }}
-                    </option>
-                @endforeach
-            </select>
-            @include('components.field-error', ['field' => 'kategori_id'])
-        </div>
+                <x-ui.form-field label="Nama Alat" for="nama_alat" name="nama_alat" :required="true">
+                    <x-ui.input id="nama_alat" type="text" name="nama_alat" value="{{ old('nama_alat') }}" placeholder="Contoh: Multimeter Digital" required />
+                </x-ui.form-field>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-            <div>
-                <label class="block text-gray-700 text-sm font-semibold mb-2">Stok</label>
-                <input type="number" name="stok" value="{{ old('stok', 1) }}" min="0" required
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                @include('components.field-error', ['field' => 'stok'])
-            </div>
+                <x-ui.form-field label="Kategori" for="kategori_id" name="kategori_id" :required="true">
+                    <x-ui.select id="kategori_id" name="kategori_id" required>
+                        <option value="">-- Pilih Kategori --</option>
+                        @foreach($kategoris as $kategori)
+                            <option value="{{ $kategori->id }}" {{ old('kategori_id') == $kategori->id ? 'selected' : '' }}>
+                                {{ $kategori->nama_kategori }}
+                            </option>
+                        @endforeach
+                    </x-ui.select>
+                </x-ui.form-field>
 
-            <div>
-                <label class="block text-gray-700 text-sm font-semibold mb-2">Status Kondisi</label>
-                <input type="text" name="status_kondisi" value="{{ old('status_kondisi', 'Baik') }}" required placeholder="Contoh: Baik / Rusak Ringan"
-                    class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                @include('components.field-error', ['field' => 'status_kondisi'])
-            </div>
-        </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-ui.form-field label="Stok" for="stok" name="stok" :required="true">
+                        <x-ui.input id="stok" type="number" name="stok" value="{{ old('stok', 1) }}" min="0" required />
+                    </x-ui.form-field>
 
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Deskripsi (Opsional)</label>
-            <textarea name="deskripsi" rows="3" placeholder="Keterangan tambahan tentang alat..."
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">{{ old('deskripsi') }}</textarea>
-            @include('components.field-error', ['field' => 'deskripsi'])
-        </div>
+                    <x-ui.form-field label="Status Kondisi" for="status_kondisi" name="status_kondisi" :required="true">
+                        <x-ui.input id="status_kondisi" type="text" name="status_kondisi" value="{{ old('status_kondisi', 'Baik') }}" placeholder="Contoh: Baik / Rusak Ringan" required />
+                    </x-ui.form-field>
+                </div>
 
-        <div class="mb-6">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Gambar Alat (Opsional)</label>
-            <input type="file" name="gambar" accept="image/jpeg,image/jpg,image/png,image/webp" data-crop-input="gambar"
-                class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-            <img data-crop-preview="gambar" alt="Pratinjau gambar alat" class="mt-3 hidden max-h-40 rounded-lg object-cover">
-            @include('components.field-error', ['field' => 'gambar'])
-        </div>
+                <x-ui.form-field label="Deskripsi" for="deskripsi" name="deskripsi" hint="Opsional — informasi spesifikasi atau catatan penggunaan.">
+                    <x-ui.textarea id="deskripsi" name="deskripsi" rows="3" placeholder="Keterangan tambahan tentang alat...">{{ old('deskripsi') }}</x-ui.textarea>
+                </x-ui.form-field>
 
-        <div class="flex justify-end space-x-2">
-            <a href="{{ route('admin.alat.index') }}"
-                class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg text-sm font-semibold transition">Batal</a>
-            <button type="submit"
-                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">Simpan</button>
-        </div>
-    </form>
-</div>
+                <x-ui.form-field label="Gambar Alat" for="gambar" name="gambar" hint="Opsional — format JPEG, PNG, atau WebP maksimal 2 MB.">
+                    <input id="gambar" type="file" name="gambar" accept="image/jpeg,image/jpg,image/png,image/webp" data-crop-input="gambar"
+                        class="block w-full rounded-lg border border-dashed border-line bg-canvas p-2.5 text-sm text-muted file:mr-4 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3.5 file:py-1.5 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                    <img data-crop-preview="gambar" alt="Pratinjau gambar alat" class="mt-3 hidden max-h-40 rounded-xl border border-line object-cover">
+                </x-ui.form-field>
+
+                <div class="flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
+                    <x-ui.button :href="route('admin.alat.index')" variant="outline" size="md">Batal</x-ui.button>
+                    <x-ui.button type="submit" variant="primary" size="md">Simpan Alat</x-ui.button>
+                </div>
+            </form>
+        </x-ui.card>
+    </div>
 @endsection

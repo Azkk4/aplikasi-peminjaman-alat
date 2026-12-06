@@ -1,79 +1,75 @@
 @extends('layouts.app')
 
-@section('title', 'Kelola Kategori - Panel Admin')
+@section('title', 'Kelola Kategori — InVenta')
 @section('header-title', 'Manajemen Kategori Alat')
 
 @section('content')
-<div class="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200">
-    <div class="p-5 border-b border-gray-200 bg-gray-50 flex flex-col md:flex-row justify-between items-center gap-4">
-        <h3 class="text-lg font-bold text-gray-800">Daftar Kategori Alat</h3>
-        <div class="flex items-center gap-3 w-full md:w-auto">
-            <!-- Form Search -->
-            <form action="{{ route('admin.kategori.index') }}" method="GET" class="flex w-full md:w-80">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="Cari nama kategori..."
-                    class="w-full px-3 py-2 text-sm border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <button type="submit" class="bg-gray-800 hover:bg-gray-900 text-white px-4 py-2 text-sm font-semibold rounded-r-lg transition">
-                    Cari
-                </button>
-                @if(request('search'))
-                    <a href="{{ route('admin.kategori.index') }}"
-                        class="ml-2 bg-gray-300 hover:bg-gray-400 text-gray-700 px-3 py-2 text-sm rounded-lg flex items-center transition" title="Reset Pencarian">
-                        Reset
-                    </a>
-                @endif
-            </form>
-
-            <!-- Tombol Tambah -->
-            <a href="{{ route('admin.kategori.create') }}"
-                class="bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold px-4 py-2 rounded-lg transition whitespace-nowrap">
+    <x-ui.page-header
+        eyebrow="Master Data"
+        title="Daftar Kategori Alat"
+        subtitle="Kelompokkan alat inventaris berdasarkan kategori agar mudah dicari.">
+        <x-slot:actions>
+            <x-ui.button :href="route('admin.kategori.create')" variant="primary" size="md">
                 + Tambah Kategori
-            </a>
-        </div>
-    </div>
+            </x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
 
-    <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-            <thead>
-                <tr class="bg-gray-100 text-gray-600 text-sm uppercase tracking-wider">
-                    <th class="py-3 px-4 border-b w-16 text-center">No</th>
-                    <th class="py-3 px-4 border-b">Nama Kategori</th>
-                    <th class="py-3 px-4 border-b w-48">Aksi</th>
-                </tr>
-            </thead>
-            <tbody class="text-gray-700 text-sm">
-                @forelse($kategoris as $index => $kategori)
-                <tr class="hover:bg-gray-50 transition">
-                    <td class="py-3 px-4 border-b text-center">{{ $kategoris->firstItem() + $index }}</td>
-                    <td class="py-3 px-4 border-b font-medium text-gray-900">{{ $kategori->nama_kategori }}</td>
-                    <td class="py-3 px-4 border-b">
-                        <div class="flex items-center space-x-2">
-                            <a href="{{ route('admin.kategori.edit', $kategori->id) }}"
-                                class="bg-amber-500 hover:bg-amber-600 text-white px-3 py-1.5 rounded text-xs font-semibold transition">
+    <x-ui.table title="Kategori Alat">
+        <x-slot:toolbar>
+            <x-ui.search-bar
+                :action="route('admin.kategori.index')"
+                :reset-url="route('admin.kategori.index')"
+                placeholder="Cari nama kategori..." />
+        </x-slot:toolbar>
+
+        @include('components.table-header', [
+            'headers' => [
+                ['label' => 'No', 'align' => 'center', 'class' => 'w-16'],
+                'Nama Kategori',
+                ['label' => 'Aksi', 'align' => 'right', 'class' => 'w-48'],
+            ],
+        ])
+
+        <tbody>
+            @forelse($kategoris as $index => $kategori)
+                <tr>
+                    <td class="text-center text-xs text-muted">{{ $kategoris->firstItem() + $index }}</td>
+                    <td class="font-medium text-ink">{{ $kategori->nama_kategori }}</td>
+                    <td class="text-right">
+                        <div class="inline-flex items-center justify-end gap-1.5">
+                            <x-ui.button :href="route('admin.kategori.edit', $kategori->id)" variant="outline" size="xs">
                                 Edit
-                            </a>
-                            <form action="{{ route('admin.kategori.destroy', $kategori->id) }}" method="POST" data-confirm="true" data-confirm-title="Hapus kategori?" data-confirm-message="Kategori {{ $kategori->nama_kategori }} akan dihapus jika tidak digunakan.">
+                            </x-ui.button>
+                            <form action="{{ route('admin.kategori.destroy', $kategori->id) }}" method="POST"
+                                data-confirm="true"
+                                data-confirm-title="Hapus kategori?"
+                                data-confirm-message="Kategori {{ $kategori->nama_kategori }} akan dihapus jika tidak digunakan.">
                                 @csrf
                                 @method('DELETE')
-                                <button type="submit"
-                                    class="bg-red-500 hover:bg-red-600 text-white px-3 py-1.5 rounded text-xs font-semibold transition">
+                                <x-ui.button type="submit" variant="danger-outline" size="xs">
                                     Hapus
-                                </button>
+                                </x-ui.button>
                             </form>
                         </div>
                     </td>
                 </tr>
-                @empty
+            @empty
                 <tr>
-                    <td colspan="3" class="py-4 text-center text-gray-500">Belum ada data kategori.</td>
+                    <td colspan="3" class="!p-0">
+                        @include('components.empty-state', [
+                            'title' => 'Belum ada data kategori',
+                            'message' => request('search') ? 'Kategori tidak ditemukan untuk pencarian ini.' : 'Tambahkan kategori baru untuk mengelompokkan alat.',
+                            'action' => '+ Tambah Kategori',
+                            'actionUrl' => route('admin.kategori.create'),
+                        ])
+                    </td>
                 </tr>
-                @endforelse
-            </tbody>
-        </table>
-    </div>
+            @endforelse
+        </tbody>
 
-    <!-- Pagination -->
-    <div class="p-4 border-t border-gray-200 bg-gray-50">
-        {{ $kategoris->links() }}
-    </div>
-</div>
+        <x-slot:pagination>
+            {{ $kategoris->links() }}
+        </x-slot:pagination>
+    </x-ui.table>
 @endsection

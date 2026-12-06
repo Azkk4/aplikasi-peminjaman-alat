@@ -1,30 +1,27 @@
 {{-- Kondisi Badge Component for Alat Condition Status --}}
 {{-- Usage: @include('components.kondisi-badge', ['kondisi' => $alat->status_kondisi]) --}}
-<span class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full
-@if(strtolower($kondisi) == 'baik')
-    bg-emerald-100 text-emerald-800
-@elseif(strtolower($kondisi) == 'rusak ringan' || strtolower($kondisi) == 'rusak_ringan')
-    bg-amber-100 text-amber-800
-@elseif(strtolower($kondisi) == 'rusak berat' || strtolower($kondisi) == 'rusak_berat')
-    bg-red-100 text-red-800
+@php
+    $normalizedKondisi = strtolower((string) $kondisi);
+@endphp
+<span class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-medium ring-1 ring-inset whitespace-nowrap
+@if($normalizedKondisi == 'baik')
+    bg-emerald-50 text-emerald-700 ring-emerald-600/20
+@elseif($normalizedKondisi == 'rusak ringan' || $normalizedKondisi == 'rusak_ringan')
+    bg-amber-50 text-amber-700 ring-amber-600/20
+@elseif($normalizedKondisi == 'rusak berat' || $normalizedKondisi == 'rusak_berat')
+    bg-red-50 text-red-700 ring-red-600/20
 @else
-    bg-gray-100 text-gray-800
+    bg-slate-100 text-slate-700 ring-slate-600/15
 @endif">
-    {{-- Icon --}}
-    @if(strtolower($kondisi) == 'baik')
-        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-        </svg>
-    @elseif(strtolower($kondisi) == 'rusak ringan' || strtolower($kondisi) == 'rusak_ringan')
-        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
-        </svg>
-    @elseif(strtolower($kondisi) == 'rusak berat' || strtolower($kondisi) == 'rusak_berat')
-        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20">
-            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-        </svg>
+    @if($normalizedKondisi == 'baik')
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-600" aria-hidden="true"></span>
+    @elseif($normalizedKondisi == 'rusak ringan' || $normalizedKondisi == 'rusak_ringan')
+        <span class="h-1.5 w-1.5 rounded-full bg-amber-600" aria-hidden="true"></span>
+    @elseif($normalizedKondisi == 'rusak berat' || $normalizedKondisi == 'rusak_berat')
+        <span class="h-1.5 w-1.5 rounded-full bg-red-600" aria-hidden="true"></span>
+    @else
+        <span class="h-1.5 w-1.5 rounded-full bg-slate-500" aria-hidden="true"></span>
     @endif
-    
-    {{-- Label --}}
+
     <span>{{ ucfirst($kondisi) }}</span>
 </span>

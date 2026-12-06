@@ -1,130 +1,87 @@
 @extends('layouts.app')
 
-@section('title', 'Dashboard Admin - Sistem Peminjaman')
+@section('title', 'Dashboard Admin — InVenta')
 @section('header-title', 'Ringkasan Aktivitas Sistem')
 
 @section('content')
-
-    <!-- Alert Selamat Datang -->
-    <div class="mb-6 bg-emerald-50 border border-emerald-200 text-emerald-800 p-4 rounded-lg shadow-sm">
-        Selamat datang, <strong class="font-semibold">{{ auth()->user()->name }}</strong>. Anda login sebagai
-        <span class="uppercase font-bold text-emerald-900">{{ auth()->user()->role }}</span>.
-    </div>
+    <x-ui.page-header
+        eyebrow="Ringkasan Sistem"
+        title="Selamat datang, {{ auth()->user()->name }}"
+        subtitle="Pantau inventaris alat, status peminjaman aktif, dan log aktivitas sistem terbaru.">
+        <x-slot:actions>
+            <x-ui.button :href="route('admin.alat.create')" variant="outline" size="sm">
+                + Tambah Alat
+            </x-ui.button>
+            <x-ui.button :href="route('admin.peminjaman.create')" variant="primary" size="sm">
+                + Tambah Peminjaman
+            </x-ui.button>
+        </x-slot:actions>
+    </x-ui.page-header>
 
     <!-- Statistics Cards -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4 mb-6">
-        <!-- Total Alat Card -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-600 font-medium uppercase tracking-wide">Total Alat</p>
-                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ $totalAlat }}</p>
-                </div>
-                <div class="bg-blue-50 p-3 rounded-full">
-                    <svg class="w-6 h-6 text-blue-600" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zM3 10a1 1 0 011-1h12a1 1 0 011 1v6a1 1 0 01-1 1H4a1 1 0 01-1-1v-6z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
+    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <x-ui.stat-card label="Total Alat" :value="number_format($totalAlat, 0, ',', '.')" tone="brand">
+            <x-slot:icon>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 7.5-9-5.25L3 7.5m18 0-9 5.25m9-5.25v9l-9 5.25M3 7.5l9 5.25M3 7.5v9l9 5.25m0-9v9" />
+                </svg>
+            </x-slot:icon>
+        </x-ui.stat-card>
 
-        <!-- Total Peminjaman Card -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-600 font-medium uppercase tracking-wide">Total Peminjaman</p>
-                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ $totalPeminjaman }}</p>
-                </div>
-                <div class="bg-amber-50 p-3 rounded-full">
-                    <svg class="w-6 h-6 text-amber-600" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat-card label="Total Peminjaman" :value="number_format($totalPeminjaman, 0, ',', '.')" tone="warning">
+            <x-slot:icon>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 0 1 3 19.875v-6.75ZM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V8.625ZM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 0 1-1.125-1.125V4.125Z" />
+                </svg>
+            </x-slot:icon>
+        </x-ui.stat-card>
 
-        <!-- Peminjaman Aktif Card -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-600 font-medium uppercase tracking-wide">Sedang Dipinjam</p>
-                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ $peminjamananAktif }}</p>
-                </div>
-                <div class="bg-indigo-50 p-3 rounded-full">
-                    <svg class="w-6 h-6 text-indigo-600" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 17v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.381z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat-card label="Sedang Dipinjam" :value="number_format($peminjamananAktif, 0, ',', '.')" tone="brand">
+            <x-slot:icon>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 13.5l10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
+                </svg>
+            </x-slot:icon>
+        </x-ui.stat-card>
 
-        <!-- Pengembalian Pending Card -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-600 font-medium uppercase tracking-wide">Menunggu Kembali</p>
-                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ $pengembalianPending }}</p>
-                </div>
-                <div class="bg-red-50 p-3 rounded-full">
-                    <svg class="w-6 h-6 text-red-600" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat-card label="Menunggu Kembali" :value="number_format($pengembalianPending, 0, ',', '.')" tone="danger">
+            <x-slot:icon>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+                </svg>
+            </x-slot:icon>
+        </x-ui.stat-card>
 
-        <!-- Total User Card -->
-        <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-5 hover:shadow-md transition">
-            <div class="flex items-center justify-between">
-                <div>
-                    <p class="text-sm text-gray-600 font-medium uppercase tracking-wide">Total User</p>
-                    <p class="text-3xl font-bold text-gray-900 mt-2">{{ $totalUser }}</p>
-                </div>
-                <div class="bg-purple-50 p-3 rounded-full">
-                    <svg class="w-6 h-6 text-purple-600" fill="currentColor" viewBox="0 0 20 20">
-                        <path d="M9 6a3 3 0 11-6 0 3 3 0 016 0zM9 12a6 6 0 11-12 0 6 6 0 0112 0zM16.35 5.47a1 1 0 00-1.414-1.414L12 7.172l-1.293-1.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" />
-                    </svg>
-                </div>
-            </div>
-        </div>
+        <x-ui.stat-card label="Total User" :value="number_format($totalUser, 0, ',', '.')" tone="success">
+            <x-slot:icon>
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 0 0 2.625.372 9.337 9.337 0 0 0 4.121-.952 4.125 4.125 0 0 0-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 0 1 8.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0 1 11.964-3.07M12 6.375a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0Zm8.25 2.25a2.625 2.625 0 1 1-5.25 0 2.625 2.625 0 0 1 5.25 0Z" />
+                </svg>
+            </x-slot:icon>
+        </x-ui.stat-card>
     </div>
 
     <!-- Tabel Log Aktivitas -->
-    <div class="bg-white rounded-lg shadow-sm overflow-hidden border border-gray-200">
-        <div class="px-5 py-5 border-b border-gray-200 bg-gray-50">
-            <h3 class="text-lg font-bold text-gray-800">Log Aktivitas Terbaru</h3>
-        </div>
+    <x-ui.table title="Log Aktivitas Terbaru" description="10 aktivitas terakhir yang tercatat di sistem.">
+        @include('components.table-header', ['headers' => ['Waktu', 'User', 'Aktivitas']])
 
-        <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-                <thead>
-                    <tr class="bg-gray-100 border-b-2 border-gray-300">
-                        <th class="py-4 px-5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Waktu</th>
-                        <th class="py-4 px-5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">User</th>
-                        <th class="py-4 px-5 text-left text-xs font-bold text-gray-700 uppercase tracking-wider">Aktivitas</th>
-                    </tr>
-                </thead>
-
-                <tbody class="text-gray-700 text-sm">
-                    @forelse($logs as $log)
-                        <tr class="hover:bg-gray-50 transition border-b">
-                            <td class="py-3 px-5 text-xs text-gray-600">{{ $log->created_at->format('d M Y H:i') }}</td>
-                            <td class="py-3 px-5 font-medium text-gray-900">{{ $log->user->name ?? 'Sistem' }}</td>
-                            <td class="py-3 px-5">{{ $log->display_activity }}</td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="3" class="py-4">
-                                @include('components.empty-state', [
-                                    'title' => 'Belum ada aktivitas',
-                                    'message' => 'Tidak ada log aktivitas untuk ditampilkan saat ini.'
-                                ])
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </div>
-
+        <tbody>
+            @forelse($logs as $log)
+                <tr>
+                    <td class="whitespace-nowrap text-xs text-muted">{{ $log->created_at->format('d M Y, H:i') }}</td>
+                    <td class="font-medium text-ink">{{ $log->user->name ?? 'Sistem' }}</td>
+                    <td class="text-muted">{{ $log->display_activity }}</td>
+                </tr>
+            @empty
+                <tr>
+                    <td colspan="3" class="!p-0">
+                        @include('components.empty-state', [
+                            'title' => 'Belum ada aktivitas',
+                            'message' => 'Tidak ada log aktivitas untuk ditampilkan saat ini.'
+                        ])
+                    </td>
+                </tr>
+            @endforelse
+        </tbody>
+    </x-ui.table>
 @endsection

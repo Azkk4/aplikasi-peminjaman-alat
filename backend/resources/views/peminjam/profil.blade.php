@@ -1,102 +1,62 @@
 @extends('layouts.app')
 
-@section('title', 'Profil')
+@section('title', 'Profil Saya — InVenta')
 @section('header-title', 'Profil Saya')
 
 @section('content')
+    <div class="mx-auto max-w-2xl">
+        <x-ui.page-header
+            :eyebrow="'Akun ' . (auth()->user()->isSuperAdmin() ? 'Super Admin' : ucfirst(auth()->user()->role))"
+            title="Profil Saya"
+            subtitle="Perbarui informasi pribadi, foto profil, dan detail kontak akun Anda." />
 
-<div class="mx-auto max-w-2xl">
+        <x-ui.card>
+            <form
+                action="{{ route(auth()->user()->role . '.profil.update') }}"
+                method="POST"
+                enctype="multipart/form-data"
+                class="space-y-5">
+                @csrf
+                @method('PUT')
 
-    <div class="mb-6">
-        <p class="text-sm font-medium text-emerald-600">
-            Akun {{ auth()->user()->isSuperAdmin() ? 'Super Admin' : ucfirst(auth()->user()->role) }}
-        </p>
+                <div class="flex flex-col gap-4 rounded-xl border border-line bg-canvas/60 p-4 sm:flex-row sm:items-center">
+                    <img src="{{ auth()->user()->profile_photo_url }}" data-crop-preview="foto_profile"
+                        alt="Foto profil {{ auth()->user()->name }}"
+                        class="h-20 w-20 shrink-0 rounded-full border border-line object-cover ring-2 ring-brand-100">
+                    <div class="min-w-0 flex-1 space-y-1.5">
+                        <label for="foto_profile" class="block text-sm font-medium text-ink">Foto Profil</label>
+                        <input id="foto_profile" name="foto_profile" type="file" accept="image/jpeg,image/png,image/webp"
+                            data-crop-input="foto_profile" data-crop-aspect="square"
+                            class="block w-full text-xs text-muted file:mr-3 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                        <p class="text-xs text-muted">Format JPEG, PNG, atau WebP maksimal 2 MB.</p>
+                        @include('components.field-error', ['field' => 'foto_profile'])
+                    </div>
+                </div>
 
-        <h1 class="mt-1 text-2xl font-bold text-gray-900">
-            Profil Saya
-        </h1>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-ui.form-field label="Nama" for="name" name="name" :required="true">
+                        <x-ui.input id="name" name="name" type="text" value="{{ old('name', auth()->user()->name) }}" required />
+                    </x-ui.form-field>
+
+                    <x-ui.form-field label="Email" for="email" name="email" :required="true">
+                        <x-ui.input id="email" name="email" type="email" value="{{ old('email', auth()->user()->email) }}" required />
+                    </x-ui.form-field>
+                </div>
+
+                <x-ui.form-field label="Nomor HP" for="no_hp" name="no_hp" hint="Opsional — 11 sampai 13 digit angka.">
+                    <x-ui.input id="no_hp" name="no_hp" type="text" inputmode="numeric" value="{{ old('no_hp', auth()->user()->no_hp) }}" />
+                </x-ui.form-field>
+
+                <x-ui.form-field label="Alamat" for="alamat" name="alamat">
+                    <x-ui.textarea id="alamat" name="alamat" rows="3" maxlength="1000">{{ old('alamat', auth()->user()->alamat) }}</x-ui.textarea>
+                </x-ui.form-field>
+
+                <div class="flex justify-end border-t border-line pt-5">
+                    <x-ui.button type="submit" variant="primary" size="md">
+                        Simpan Perubahan
+                    </x-ui.button>
+                </div>
+            </form>
+        </x-ui.card>
     </div>
-
-    <form
-        action="{{ route(auth()->user()->role . '.profil.update') }}"
-        method="POST"
-        enctype="multipart/form-data"
-        class="rounded-lg border border-gray-200 bg-white p-6 shadow-sm"
-    >
-
-        @csrf
-        @method('PUT')
-
-        <div class="mb-5 flex items-center gap-4">
-            <img src="{{ auth()->user()->profile_photo_url }}" data-crop-preview="foto_profile" alt="Foto profil {{ auth()->user()->name }}" class="h-20 w-20 rounded-full object-cover ring-2 ring-emerald-100">
-            <div class="flex-1">
-                <label for="foto_profile" class="block text-sm font-semibold text-gray-700">Foto profil</label>
-                <input id="foto_profile" name="foto_profile" type="file" accept="image/jpeg,image/png,image/webp" data-crop-input="foto_profile" data-crop-aspect="square" class="mt-2 block w-full text-sm text-gray-600">
-                @include('components.field-error', ['field' => 'foto_profile'])
-            </div>
-        </div>
-
-        <div class="mb-5">
-            <label
-                for="name"
-                class="block text-sm font-semibold text-gray-700"
-            >
-                Nama
-            </label>
-
-            <input
-                id="name"
-                name="name"
-                type="text"
-                value="{{ old('name', auth()->user()->name) }}"
-                required
-                class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-            >
-            @include('components.field-error', ['field' => 'name'])
-        </div>
-
-        <div class="mb-6">
-            <label
-                for="email"
-                class="block text-sm font-semibold text-gray-700"
-            >
-                Email
-            </label>
-
-            <input
-                id="email"
-                name="email"
-                type="email"
-                value="{{ old('email', auth()->user()->email) }}"
-                required
-                class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-2 focus:ring-emerald-200"
-            >
-            @include('components.field-error', ['field' => 'email'])
-        </div>
-
-        <div class="mb-5">
-            <label for="no_hp" class="block text-sm font-semibold text-gray-700">Nomor HP</label>
-            <input id="no_hp" name="no_hp" type="text" inputmode="numeric" value="{{ old('no_hp', auth()->user()->no_hp) }}" class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">
-            @include('components.field-error', ['field' => 'no_hp'])
-        </div>
-
-        <div class="mb-6">
-            <label for="alamat" class="block text-sm font-semibold text-gray-700">Alamat</label>
-            <textarea id="alamat" name="alamat" rows="3" maxlength="1000" class="mt-2 w-full rounded-lg border border-gray-300 px-3 py-2.5 text-sm">{{ old('alamat', auth()->user()->alamat) }}</textarea>
-            @include('components.field-error', ['field' => 'alamat'])
-        </div>
-
-        <div class="flex justify-end">
-            <button
-                type="submit"
-                class="rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-emerald-700"
-            >
-                Simpan Perubahan
-            </button>
-        </div>
-
-    </form>
-
-</div>
-
 @endsection

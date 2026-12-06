@@ -1,75 +1,71 @@
 @extends('layouts.app')
 
-@section('title', 'Edit User - Panel Admin')
+@section('title', 'Edit User — InVenta')
 @section('header-title', 'Edit Data Pengguna')
 
 @section('content')
-<div class="max-w-xl bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-    <form action="{{ route('admin.user.update', $user->id) }}" method="POST" enctype="multipart/form-data">
-        @csrf
-        @method('PUT')
+    <div class="mx-auto max-w-2xl">
+        <x-ui.page-header
+            eyebrow="Master Data"
+            title="Edit Data Pengguna"
+            subtitle="Perbarui informasi akun dan hak akses untuk {{ $user->name }}."
+            :back-url="route('admin.user.index')"
+            back-label="Kembali ke daftar pengguna" />
 
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Nama Lengkap</label>
-            <input type="text" name="name" value="{{ old('name', $user->name) }}" required
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            @include('components.field-error', ['field' => 'name'])
-        </div>
+        <x-ui.card>
+            <form action="{{ route('admin.user.update', $user->id) }}" method="POST" enctype="multipart/form-data" class="space-y-5">
+                @csrf
+                @method('PUT')
 
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Email</label>
-            <input type="email" name="email" value="{{ old('email', $user->email) }}" required
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            @include('components.field-error', ['field' => 'email'])
-        </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-ui.form-field label="Nama Lengkap" for="name" name="name" :required="true">
+                        <x-ui.input id="name" type="text" name="name" value="{{ old('name', $user->name) }}" required />
+                    </x-ui.form-field>
 
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Password Baru
-                <span class="text-xs text-gray-400 font-normal">(Kosongkan jika tidak ingin mengubah password)</span></label>
-            <input type="password" name="password"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            @include('components.field-error', ['field' => 'password'])
-        </div>
+                    <x-ui.form-field label="Email" for="email" name="email" :required="true">
+                        <x-ui.input id="email" type="email" name="email" value="{{ old('email', $user->email) }}" required />
+                    </x-ui.form-field>
+                </div>
 
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Role / Hak Akses</label>
-            <select name="role" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-                <option value="peminjam" {{ old('role', $user->role) == 'peminjam' ? 'selected' : '' }}>Peminjam</option>
-                <option value="petugas" {{ old('role', $user->role) == 'petugas' ? 'selected' : '' }}>Petugas</option>
-                <option value="admin" {{ old('role', $user->role) == 'admin' ? 'selected' : '' }}>Admin</option>
-            </select>
-            @include('components.field-error', ['field' => 'role'])
-        </div>
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                    <x-ui.form-field label="Password Baru" for="password" name="password" hint="Kosongkan jika tidak ingin mengubah password.">
+                        <x-ui.input id="password" type="password" name="password" />
+                    </x-ui.form-field>
 
-        <div class="mb-6">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">No. HP</label>
-            <input type="text" name="no_hp" inputmode="numeric" value="{{ old('no_hp', $user->no_hp) }}"
-                class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500">
-            @include('components.field-error', ['field' => 'no_hp'])
-        </div>
+                    <x-ui.form-field label="Role / Hak Akses" for="role" name="role" :required="true">
+                        <x-ui.select id="role" name="role" required>
+                            <option value="peminjam" {{ old('role', $user->role) == 'peminjam' ? 'selected' : '' }}>Peminjam</option>
+                            <option value="petugas" {{ old('role', $user->role) == 'petugas' ? 'selected' : '' }}>Petugas</option>
+                            @if(auth()->user()->isSuperAdmin())
+                                <option value="admin" {{ old('role', $user->role) == 'admin' ? 'selected' : '' }}>Admin</option>
+                            @endif
+                        </x-ui.select>
+                    </x-ui.form-field>
+                </div>
 
-        <div class="mb-4">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Alamat</label>
-            <textarea name="alamat" maxlength="1000" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-lg">{{ old('alamat', $user->alamat) }}</textarea>
-            @include('components.field-error', ['field' => 'alamat'])
-        </div>
+                <x-ui.form-field label="No. HP" for="no_hp" name="no_hp" hint="Gunakan 11 sampai 13 digit angka.">
+                    <x-ui.input id="no_hp" type="text" name="no_hp" inputmode="numeric" value="{{ old('no_hp', $user->no_hp) }}" />
+                </x-ui.form-field>
 
-        <div class="mb-6">
-            <label class="block text-gray-700 text-sm font-semibold mb-2">Foto Profil</label>
-            <div class="mb-2 flex items-center gap-3">
-                <img src="{{ $user->profile_photo_url }}" data-crop-preview="foto_profile" alt="Foto profil {{ $user->name }}" class="h-14 w-14 rounded-full object-cover">
-                <span class="text-xs text-gray-500">Kosongkan jika tidak ingin mengganti foto.</span>
-            </div>
-            <input type="file" name="foto_profile" accept="image/jpeg,image/jpg,image/png,image/webp" data-crop-input="foto_profile" data-crop-aspect="square" class="w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
-            @include('components.field-error', ['field' => 'foto_profile'])
-        </div>
+                <x-ui.form-field label="Alamat" for="alamat" name="alamat">
+                    <x-ui.textarea id="alamat" name="alamat" maxlength="1000" rows="3">{{ old('alamat', $user->alamat) }}</x-ui.textarea>
+                </x-ui.form-field>
 
-        <div class="flex justify-end space-x-2">
-            <a href="{{ route('admin.user.index') }}"
-                class="bg-gray-300 hover:bg-gray-400 text-gray-800 px-4 py-2 rounded-lg text-sm font-semibold transition">Batal</a>
-            <button type="submit"
-                class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-semibold transition">Perbarui</button>
-        </div>
-    </form>
-</div>
+                <x-ui.form-field label="Foto Profil" for="foto_profile" name="foto_profile" hint="Kosongkan jika tidak ingin mengganti foto saat ini.">
+                    <div class="mb-2 flex items-center gap-3">
+                        <img src="{{ $user->profile_photo_url }}" data-crop-preview="foto_profile" alt="Foto profil {{ $user->name }}"
+                            class="h-14 w-14 rounded-full border border-line object-cover">
+                        <span class="text-xs text-muted">Foto profil saat ini</span>
+                    </div>
+                    <input id="foto_profile" type="file" name="foto_profile" accept="image/jpeg,image/jpg,image/png,image/webp" data-crop-input="foto_profile" data-crop-aspect="square"
+                        class="block w-full rounded-lg border border-dashed border-line bg-canvas p-2.5 text-sm text-muted file:mr-4 file:rounded-lg file:border-0 file:bg-brand-50 file:px-3.5 file:py-1.5 file:text-xs file:font-semibold file:text-brand-700 hover:file:bg-brand-100">
+                </x-ui.form-field>
+
+                <div class="flex flex-col-reverse gap-2 border-t border-line pt-5 sm:flex-row sm:justify-end">
+                    <x-ui.button :href="route('admin.user.index')" variant="outline" size="md">Batal</x-ui.button>
+                    <x-ui.button type="submit" variant="primary" size="md">Perbarui User</x-ui.button>
+                </div>
+            </form>
+        </x-ui.card>
+    </div>
 @endsection
