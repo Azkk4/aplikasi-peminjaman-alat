@@ -215,8 +215,7 @@ class AdminController extends Controller
         $user = User::findOrFail($id);
 
         if ($user->isSuperAdmin() && ! request()->user()->isSuperAdmin()) {
-            return redirect()->route('admin.user.index')
-                ->with('error', 'Akses ditolak. Hanya Super Admin yang dapat mengedit akun Super Admin.');
+            abort(403, 'Akses ditolak. Hanya Super Admin yang dapat mengedit akun Super Admin.');
         }
 
         return view('admin.user.edit', compact('user'));

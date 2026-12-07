@@ -68,9 +68,11 @@
                     </td>
                     <td class="text-right">
                         <div class="inline-flex flex-wrap items-center justify-end gap-1.5">
-                            <x-ui.button :href="route('admin.user.edit', $user->id)" variant="outline" size="xs">
-                                Edit
-                            </x-ui.button>
+                            @if(! $user->isSuperAdmin() || auth()->user()->isSuperAdmin())
+                                <x-ui.button :href="route('admin.user.edit', $user->id)" variant="outline" size="xs">
+                                    Edit
+                                </x-ui.button>
+                            @endif
                             @if($user->id !== auth()->id() && ! $user->isSuperAdmin())
                                 <form action="{{ route('admin.user.status', $user->id) }}" method="POST"
                                     data-confirm="true"
